@@ -21,72 +21,108 @@
 @media(max-width:900px){.wrap{width:calc(100% - 46px)}.hero{grid-template-columns:1fr;gap:38px;padding:67px 0 75px}.hero-frame{min-height:430px}.hero-note{display:none}.section{padding:88px 0}.section-head{display:block}.lede{margin-top:22px}.originals-head,.studio{grid-template-columns:1fr;gap:30px}.originals-head{margin-bottom:40px}.ip{grid-template-columns:46px .8fr 1.2fr 100px}.work:nth-child(1),.work:nth-child(2){min-height:430px}.closing{margin-top:55px}.contact-grid{display:block}.contact-right{margin-top:34px}.credits{grid-template-columns:1fr}.credit-note{grid-column:1;margin:0}.credit-names{justify-content:flex-start}.pillar{padding:18px 13px}}
 @media(max-width:620px){.wrap{width:calc(100% - 36px)}.nav{height:68px}.links{display:none;position:absolute;z-index:5;top:68px;left:0;right:0;background:#17141c;padding:22px 20px;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:21px}.links.open{display:flex}.menu{display:block}.hero{padding:53px 0 57px;gap:30px}.hero h1{font-size:clamp(55px,15vw,76px)}.hero p{font-size:14px}.hero-frame{min-height:340px}.frame-caption strong{font-size:21px}.frame-top,.frame-caption{left:15px;right:15px}.pillars{grid-template-columns:1fr}.pillar{border-right:0;border-bottom:1px solid var(--line);padding:15px 5px}.pillar:last-child{border-bottom:0}.section{padding:72px 0}.section-head{margin-bottom:28px}.work-grid{grid-template-columns:1fr;gap:12px}.work:nth-child(n){grid-column:auto;min-height:340px}.work:nth-child(1){min-height:430px}.work-meta{left:16px;right:16px;bottom:16px}.work h3{font-size:20px}.credits{padding:19px 0}.credit-names{gap:13px 20px}.credit-names span{font-size:11px}.originals-head{margin-bottom:28px}.originals-head p{font-size:14px}.ip{grid-template-columns:32px 1fr auto;gap:10px;padding:20px 0}.ip h3{font-size:20px}.ip p{grid-column:2 / 4;grid-row:2;font-size:12px}.status{grid-column:3;grid-row:1}.studio-copy p{font-size:15px}.studio-line{gap:14px 20px}.closing{min-height:200px;padding:20px}.contact{padding:72px 0 50px}.contact h2{font-size:65px}.footer{flex-wrap:wrap}.footer>span:last-child{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+/* Portfolio redesign */
+:root{--max:1440px;--bg:#100d15;--line:#ffffff22}
+body{font-size:16px}
+.wrap{width:min(var(--max),calc(100% - 96px))}
+.nav{height:100px}.brand{font-size:18px}.mark{width:50px;height:40px}
+.links,.button,.text-link{font-size:14px}
+.hero{display:block;padding:70px 0 0;min-height:0}
+.hero>div:first-child{position:relative;padding-bottom:60px}
+.hero h1{max-width:1000px;font-size:clamp(64px,9vw,140px);letter-spacing:-.075em;line-height:.98}
+.hero p{max-width:600px;font-size:18px;line-height:1.6}
+.hero-frame{min-height:0;aspect-ratio:2.35;border:0;margin-bottom:32px}
+.hero-frame img{object-fit:cover}.hero-frame:after{background:linear-gradient(transparent 45%,#100d15dc)}
+.frame-caption{bottom:30px;left:30px}.frame-caption strong{font-size:32px}
+.frame-top{top:26px;left:30px}.mono{font-size:12px;letter-spacing:.1em}
+.pillars{margin-top:0}.pillar span{font-size:14px}.pillar{justify-content:center;padding:24px}
+.section{padding:100px 0}.section h2{font-size:clamp(42px,5.5vw,78px);letter-spacing:-.06em;line-height:1.05}
+.lede{font-size:16px;line-height:1.7}.section-head{margin-bottom:40px}
+.work-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 26px}
+.work:nth-child(n){grid-column:auto;min-height:0;border:0;background:transparent;overflow:visible}
+.work img{position:relative;display:block;aspect-ratio:16/10;object-fit:cover;filter:none}
+.work:after{display:none}.work-meta{position:relative;inset:auto;padding:20px 0 0}
+.work h3{font-size:26px;margin:10px 0;letter-spacing:-.04em}
+.work small{font-size:12px}.work .open{font-size:13px;margin-top:8px}
+.work:hover img{transform:translateY(-5px)}.work:focus-visible{outline:2px solid var(--lime);outline-offset:8px}
+.credits{margin-top:64px;padding:32px 0;grid-template-columns:220px 1fr}.credit-names span{font-size:16px}.credit-note{font-size:12px;line-height:1.6}
+.originals:after{display:none}.originals{background:linear-gradient(120deg,#241a34,#17131d)}
+.originals-head{gap:7vw}.originals-head p{font-size:18px;line-height:1.7}
+.ip{grid-template-columns:1fr 1.6fr 130px;padding:32px 0}
+.ip p{font-size:16px}.status{font-size:12px}.ip h3{font-size:28px}
+.studio-copy p{font-size:18px}.studio-line span{font-size:13px}
+.closing{display:none}.contact p{font-size:16px}.contact-right>a:not(.button){font-size:16px}
+.footer{font-size:12px;padding:28px 0}.logo-full{width:140px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:5px}
+@media(max-width:900px){.wrap{width:calc(100% - 48px)}.hero{padding-top:48px}.hero h1{font-size:clamp(60px,10vw,95px)}.hero-frame{aspect-ratio:16/9}.credits{grid-template-columns:1fr}.credit-note{grid-column:1}.ip{grid-template-columns:1fr 1.6fr}.status{grid-column:2;justify-self:start}}
+@media(max-width:620px){.wrap{width:calc(100% - 36px)}.nav{height:76px}.links{top:76px}.hero{padding-top:35px}.hero h1{font-size:clamp(50px,12vw,76px)}.hero p{font-size:16px}.hero>div:first-child{padding-bottom:32px}.hero-frame{aspect-ratio:1.2}.frame-top{left:18px;right:18px}.frame-caption{left:18px;right:18px;bottom:20px}.frame-caption strong{font-size:25px}.frame-caption>.mono{display:none}.work-grid{grid-template-columns:1fr;gap:32px}.section{padding:65px 0}.work h3{font-size:24px}.pillar{padding:16px}.ip{grid-template-columns:1fr}.ip p{grid-column:1;grid-row:auto}.status{grid-column:1;grid-row:auto}.contact h2{font-size:64px}.originals-head p,.studio-copy p{font-size:16px}.credits{margin-top:36px}.credit-names{gap:20px}.footer .brand{font-size:14px}}
 </style>
 </head>
 <body>
 <header class="wrap nav">
   <a class="brand" href="#top" aria-label="Lumacrom home"><span class="mark"><img src="assets/Lumacrom_Mark.webp" alt=""></span><span>LUMACROM</span></a>
   <button class="menu" aria-label="Open navigation" aria-expanded="false">☰</button>
-  <nav class="links" aria-label="Main navigation"><a href="#work">Work</a><a href="#originals">Originals</a><a href="#studio">Studio</a><a class="nav-cta" href="#contact">Get in touch ↗</a></nav>
+  <nav class="links" aria-label="Main navigation"><a href="#work">Work</a><a href="#originals">Originals</a><a href="#studio">Studio</a><a class="nav-cta" href="#contact">Get in touch </a></nav>
 </header>
 <main id="top">
   <section class="wrap hero">
     <div>
       <div class="eyebrow mono">Independent story &amp; image studio</div>
-      <h1>Stories built<br>as <span>worlds.</span></h1>
+      <h1>Films. Stories.<br><span>Other worlds.</span></h1>
       <p>Lumacrom creates original stories, cinematic images and visual worlds — from independent IP and artist collaborations to selected brand films.</p>
-      <div class="actions"><a class="button" href="#work">Enter the worlds <span class="arrow">↘</span></a><a class="text-link" href="#originals">See original IP</a></div>
+      <div class="actions"><a class="button" href="#work">Explore our work <span class="arrow"></span></a><a class="text-link" href="#originals">See original IP</a></div>
     </div>
     <div class="hero-frame">
       <img src="https://cdn.myportfolio.com/0701d17e-7209-4c3d-9dbe-97d6a4d3f15e/c8bb5580-f211-45f9-9954-4bce0fedbb70_carw_16x6x1280.png?h=b894c3d7893ba30ea4cca5b7df22bf52" alt="Still from Louis Vuitton Newtopia, a Lumacrom project" fetchpriority="high">
-      <div class="frame-top mono"><span>Selected film / 01</span><span>Tokyo — Worldwide</span></div>
-      <div class="frame-caption"><div><span class="mono">Artist world / Film</span><strong>Louis Vuitton — Newtopia</strong></div><span class="mono">View project ↗</span></div>
+      <div class="frame-top mono"><span>Selected film / 01</span><span>Independent / Worldwide</span></div>
+      <div class="frame-caption"><div><span class="mono">Artist world / Film</span><strong>Louis Vuitton — Newtopia</strong></div><span class="mono">View project </span></div>
       <a class="frame-link" href="https://lumacrom.com/louis-vuitton-newtopia-jp" target="_blank" rel="noreferrer" aria-label="View Louis Vuitton Newtopia project"></a>
     </div>
   </section>
-  <div class="wrap pillars"><div class="pillar"><b>01</b><span>Original stories &amp; IP</span></div><div class="pillar"><b>02</b><span>Artist-led visual worlds</span></div><div class="pillar"><b>03</b><span>Films &amp; brand storytelling</span></div></div>
+  <div class="wrap pillars"><div class="pillar"><span>Original stories &amp; IP</span></div><div class="pillar"><span>Artist-led visual worlds</span></div><div class="pillar"><span>Films &amp; brand storytelling</span></div></div>
   <section class="wrap section" id="work">
-    <div class="section-head"><div><div class="eyebrow mono">Selected work</div><h2>Different worlds.<br>One point of view.</h2></div><p class="lede">Narrative imagery moves across music, live performance, interactive worlds and film. These are real projects from the Lumacrom portfolio.</p></div>
+    <div class="section-head"><div><div class="eyebrow mono">Selected work</div><h2>A world in<br>every project.</h2></div><p class="lede">Films, music visuals, live experiences and interactive worlds. Explore selected projects below.</p></div>
     <div class="work-grid">
       <a class="work" href="https://lumacrom.com/revenge-of-the-neon-kids-creeps-lp" target="_blank" rel="noreferrer" aria-label="View Revenge of the Neon Kids — Creeps project">
         <img src="https://cdn.myportfolio.com/0701d17e-7209-4c3d-9dbe-97d6a4d3f15e/8bcf0798-61d4-4a08-9352-8cc52089c9da_rwc_0x1186x3840x1448x1280.png?h=91a5d686ceb868dc820fb74f6ba247d9" alt="Creeps EP artwork for Revenge of the Neon Kids" loading="lazy">
-        <div class="work-meta"><small>Music / Artist collaboration</small><div class="line"><h3>Revenge of the Neon Kids — Creeps</h3><span class="index">01</span></div><span class="open">View project <span>↗</span></span></div>
+        <div class="work-meta"><small>Music / Artist collaboration</small><div class="line"><h3>Revenge of the Neon Kids — Creeps</h3></div><span class="open">View project <span></span></span></div>
       </a>
       <a class="work" href="https://lumacrom.com/savage-mode-2" target="_blank" rel="noreferrer" aria-label="View Savage Mode 2 project">
         <img src="https://cdn.myportfolio.com/0701d17e-7209-4c3d-9dbe-97d6a4d3f15e/c678c7b6-6ede-49a6-aac9-00c7043adf40_rwc_0x87x1200x452x1200.jpg?h=3dadaedc3373baef95fc7b8b0658c914" alt="Savage Mode 2 visual artwork" loading="lazy">
-        <div class="work-meta"><small>Music / Visual world</small><div class="line"><h3>Savage Mode 2</h3><span class="index">02</span></div><span class="open">View project <span>↗</span></span></div>
+        <div class="work-meta"><small>Music / Visual world</small><div class="line"><h3>Savage Mode 2</h3></div><span class="open">View project <span></span></span></div>
       </a>
       <a class="work" href="https://lumacrom.com/the-sandbox-metaverse" target="_blank" rel="noreferrer" aria-label="View The Sandbox project">
         <img src="https://cdn.myportfolio.com/0701d17e-7209-4c3d-9dbe-97d6a4d3f15e/9a540dcd-c831-48a9-9a5a-408da9da9680_rwc_0x465x2560x965x1280.jpg?h=3b9d15d16b4e023ed22da4f10f6eb38a" alt="Voxel characters and assets made for The Sandbox" loading="lazy">
-        <div class="work-meta"><small>Interactive / Worldbuilding</small><div class="line"><h3>The Sandbox</h3><span class="index">03</span></div><span class="open">View project <span>↗</span></span></div>
+        <div class="work-meta"><small>Interactive / Worldbuilding</small><div class="line"><h3>The Sandbox</h3></div><span class="open">View project <span></span></span></div>
       </a>
       <a class="work" href="https://lumacrom.com/pump-me-up-2022-jp" target="_blank" rel="noreferrer" aria-label="View Gakugei Daijun Pump Me Up live visuals">
         <img src="https://cdn.myportfolio.com/0701d17e-7209-4c3d-9dbe-97d6a4d3f15e/d8501c62-7d2d-4e70-aa86-23f7136eb679_rwc_394x0x2226x840x1280.png?h=210e33b5df1a96fdc7efbcb47023819e" alt="Visual artwork for Pump Me Up live show" loading="lazy">
-        <div class="work-meta"><small>Live performance / Direction</small><div class="line"><h3>PUMP ME UP! 2022</h3><span class="index">04</span></div><span class="open">View project <span>↗</span></span></div>
+        <div class="work-meta"><small>Live performance / Direction</small><div class="line"><h3>PUMP ME UP! 2022</h3></div><span class="open">View project <span></span></span></div>
       </a>
       <a class="work" href="https://lumacrom.com/voxelarts" target="_blank" rel="noreferrer" aria-label="View Voxelart series">
         <img src="https://cdn.myportfolio.com/0701d17e-7209-4c3d-9dbe-97d6a4d3f15e/fda5150e-6386-4ec1-9499-618b0ebd4a80_rwc_0x441x1080x407x1080.png?h=0ba89abab955ec4d95d0f60fdee6652d" alt="Voxelart series, original worldbuilding" loading="lazy">
-        <div class="work-meta"><small>Independent / Original series</small><div class="line"><h3>Voxelart Series</h3><span class="index">05</span></div><span class="open">View series <span>↗</span></span></div>
+        <div class="work-meta"><small>Independent / Original series</small><div class="line"><h3>Voxelart Series</h3></div><span class="open">View series <span></span></span></div>
       </a>
       <a class="work" href="https://lumacrom.com/louis-vuitton-newtopia-jp" target="_blank" rel="noreferrer" aria-label="View Louis Vuitton Newtopia project">
         <img src="https://cdn.myportfolio.com/0701d17e-7209-4c3d-9dbe-97d6a4d3f15e/c8bb5580-f211-45f9-9954-4bce0fedbb70_carw_16x6x1280.png?h=b894c3d7893ba30ea4cca5b7df22bf52" alt="Louis Vuitton Newtopia film artwork" loading="lazy">
-        <div class="work-meta"><small>Film / Brand storytelling</small><div class="line"><h3>Louis Vuitton Newtopia</h3><span class="index">06</span></div><span class="open">Watch project <span>↗</span></span></div>
+        <div class="work-meta"><small>Film / Brand storytelling</small><div class="line"><h3>Louis Vuitton Newtopia</h3></div><span class="open">Watch project <span></span></span></div>
       </a>
     </div>
     <div class="credits"><div class="credits-label mono">Selected project credits<br>and collaborations</div><div class="credit-names"><span>LOUIS VUITTON</span><span>THE SANDBOX</span><span>SAVAGE MODE 2</span><span>McDonald’s</span><span>TOYOTA</span><span>LAY’S</span><span>OSAKA METRO</span></div><div class="credit-note mono">Project credits shown for portfolio context; individual roles vary by production.</div></div>
   </section>
   <section class="section originals" id="originals"><div class="wrap">
-    <div class="originals-head"><div><div class="eyebrow mono">Lumacrom originals</div><h2>Stories that continue beyond the brief.</h2></div><div><p>Advertising is one way to make images. Lumacrom also develops characters, places and story worlds designed to live on as films, series and original IP.</p><p class="mono" style="color:var(--lime);margin-top:20px">In development / authored worlds</p></div></div>
+    <div class="originals-head"><div><div class="eyebrow mono">Lumacrom originals</div><h2>Stories that continue beyond the brief.</h2></div><div><p>We develop our own characters, films and story worlds — building original ideas into independent creative properties.</p><p class="mono" style="color:var(--lime);margin-top:20px">In development / authored worlds</p></div></div>
     <div class="ip-list">
-      <article class="ip"><span class="ip-num">01</span><h3>Omega Limbo</h3><p>Original series development, with episode one moving through AI-assisted production and previsualization.</p><span class="status">Series<br>Development</span></article>
-      <article class="ip"><span class="ip-num">02</span><h3>Coldtron</h3><p>A pulp science-fiction world built around John Steel’s transformation into Coldtron, with Cassius and the robot RCA in the story’s orbit.</p><span class="status">Original IP<br>Development</span></article>
-      <article class="ip"><span class="ip-num">03</span><h3>Shin-Okubo / Untitled</h3><p>A rain-soaked original short centered on detective Kane and a necromancer in Tokyo.</p><span class="status">Short film<br>Development</span></article>
+      <article class="ip"><h3>Omega Limbo</h3><p>Original series development, with episode one moving through AI-assisted production and previsualization.</p><span class="status">Series<br>Development</span></article>
+      <article class="ip"><h3>Coldtron</h3><p>A pulp science-fiction world built around John Steel’s transformation into Coldtron, with Cassius and the robot RCA in the story’s orbit.</p><span class="status">Original IP<br>Development</span></article>
+      <article class="ip"><h3>Shin-Okubo / Untitled</h3><p>A rain-soaked original short centered on detective Kane and a necromancer in Tokyo.</p><span class="status">Short film<br>Development</span></article>
     </div>
   </div></section>
-  <section class="wrap section" id="studio"><div class="studio"><div><div class="eyebrow mono">The studio</div><h2>Images with a reason to exist.</h2></div><div class="studio-copy"><p><strong>Lumacrom is Octavio Nessi’s independent creative studio for stories and visual worlds.</strong> Direction, CGI, animation and emerging image tools come together in service of an idea — not as a style in search of one.</p><p>From a world built from scratch to a collaboration with an artist or brand, the work begins by asking what the audience should feel, remember, and want to see next.</p><div class="studio-line"><span>Story development</span><span>Film direction</span><span>CGI &amp; animation</span><span>Worldbuilding</span></div></div></div>
-    <div class="closing"><span class="mono" style="color:var(--lime)">Lumacrom / Stories built as worlds</span><strong>Make the image memorable.<br><em>Make the world worth returning to.</em></strong><span class="mono" style="color:var(--muted)">Independent / Tokyo — Worldwide</span></div>
+  <section class="wrap section" id="studio"><div class="studio"><div><div class="eyebrow mono">The studio</div><h2>Images with a reason to exist.</h2></div><div class="studio-copy"><p><strong>Lumacrom is Octavio Nessi’s independent creative studio for stories and visual worlds.</strong> We bring direction, CGI, animation and emerging image tools together to create distinctive films and visual experiences.</p><p>From a world built from scratch to a collaboration with an artist or brand, the work begins by asking what the audience should feel, remember, and want to see next.</p><div class="studio-line"><span>Story development</span><span>Film direction</span><span>CGI &amp; animation</span><span>Worldbuilding</span></div></div></div>
+    <div class="closing"><span class="mono" style="color:var(--lime)">Lumacrom / Stories built as worlds</span><strong>Make the image memorable.<br><em>Make the world worth returning to.</em></strong><span class="mono" style="color:var(--muted)">Independent / Independent / Worldwide</span></div>
   </section>
-  <section class="contact" id="contact"><div class="wrap contact-grid"><div><div class="eyebrow mono">Have a story, world or collaboration in mind?</div><h2>Let’s make<br><span>it matter.</span></h2><p>For original projects, artist collaborations and carefully chosen brand work, start with the idea.</p></div><div class="contact-right"><a class="button" href="mailto:kernel@lumacrom.com?subject=Lumacrom%20project%20inquiry">Start a conversation <span class="arrow">↗</span></a><img class="logo-full" src="assets/Lumacrom_Logo.webp" alt="Lumacrom triangle and sphere logo"><a href="https://www.instagram.com/luma.crom/" target="_blank" rel="noreferrer">Instagram ↗</a></div></div></section>
+  <section class="contact" id="contact"><div class="wrap contact-grid"><div><div class="eyebrow mono">Have a story, world or collaboration in mind?</div><h2>Let’s make<br><span>it matter.</span></h2><p>For original projects, artist collaborations and carefully chosen brand work, start with the idea.</p></div><div class="contact-right"><a class="button" href="mailto:kernel@lumacrom.com?subject=Lumacrom%20project%20inquiry">Start a conversation <span class="arrow"></span></a><img class="logo-full" src="assets/Lumacrom_Logo.webp" alt="Lumacrom triangle and sphere logo"><a href="https://www.instagram.com/luma.crom/" target="_blank" rel="noreferrer">Instagram </a></div></div></section>
 </main>
 <footer class="wrap footer"><a class="brand" href="#top"><span class="mark"><img src="assets/Lumacrom_Mark.webp" alt=""></span><span>LUMACROM</span></a><span>Stories built as worlds</span><span>© Lumacrom 2026</span></footer>
 <script>const menu=document.querySelector('.menu'),nav=document.querySelector('.links');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation')});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));</script>
