@@ -11,10 +11,10 @@ section{padding:105px 0 25px}h1,h2{font-size:clamp(44px,7vw,125px);font-weight:5
 *{box-sizing:border-box}body{margin:0;background:#000;color:#f6ffff;font:16px Arial,sans-serif}a,button{color:inherit;text-decoration:none;cursor:pointer}button{background:none;border:0;padding:0;font:inherit}a:focus-visible,button:focus-visible{outline:2px solid #6ffff0;outline-offset:4px}[hidden]{display:none!important}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #portal,#menu{position:relative;min-height:100dvh;display:grid;place-items:center}
-#enter{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,31px);animation:none}
-#enter img{width:min(36vw,29vh,240px);filter:brightness(0) invert(1);transition:transform .5s}
-#enter:hover img{transform:scale(1.055)}
-#enter strong{font-size:clamp(24px,min(7.4vw,7vh),78px);font-weight:600;letter-spacing:.18em;padding-left:.18em}
+#enter{display:flex;flex-direction:column;align-items:center;gap:5px;width:min(34vw,24vh,190px);animation:none}
+#enter img{width:100%;filter:brightness(0) invert(1);transition:transform .5s}
+#enter:hover img,#enter:hover strong{transform:scale(1.025)}#enter strong{transition:transform .5s}
+#enter strong{width:100%;font-size:0}#enter strong svg{display:block;width:100%;overflow:visible}
 #skip,#lang,#back,.minor,#enter span,small{font:11px Arial;letter-spacing:.19em;text-transform:uppercase}
 #enter span{display:block;margin-top:3vh;border-bottom:1px solid #cdfffbbb;padding:12px 1px}
 #skip,#lang,#back{position:fixed;z-index:5;padding:15px;right:3vw;top:3vh}
@@ -33,13 +33,13 @@ footer{padding-bottom:46px!important}#contact{padding-top:30vh}main em,small,.ro
 body.inside #back,body.inside #lang{position:absolute}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.row span{max-width:100%}#menu nav{gap:3.5vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#portal{height:480svh}#enter{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}#cue{position:fixed;bottom:max(3.5svh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:14px 24px;font:10px Arial;letter-spacing:.26em;text-transform:uppercase;color:#e3edff;white-space:nowrap;text-shadow:0 1px 6px #000}
+#portal{height:540svh}#enter{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}#cue{position:fixed;bottom:max(3.5svh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:14px 24px;font:10px Arial;letter-spacing:.26em;text-transform:uppercase;color:#e3edff;white-space:nowrap;text-shadow:0 1px 6px #000}
 #cue:after{content:'';display:block;width:8px;height:8px;margin:12px auto 0;border:solid white;border-width:0 1px 1px 0;transform:rotate(45deg)}
 #meter{position:fixed;bottom:0;left:0;height:2px;width:100%;background:#d8eeff;box-shadow:0 0 9px #4b9bff;transform-origin:left;transform:scaleX(0)}
 @media(prefers-reduced-motion:reduce){#portal{height:170svh}}
 </style></head>
 <body><canvas aria-hidden="true"></canvas>
-<div id="portal"><button id="cue">Scroll to explore</button><div id="meter"></div><a id="enter" href="#menu" hidden><img src="assets/Lumacrom_Mark.webp" alt=""><strong>LUMACROM</strong><span>Enter</span></a></div>
+<div id="portal"><button id="cue">Scroll to explore</button><div id="meter"></div><a id="enter" href="#menu" hidden><img src="assets/Lumacrom_Mark.webp" alt=""><strong><svg role="img" aria-label="Lumacrom" viewBox="0 0 192 21"><g fill="none" stroke="white" stroke-width="1.25" stroke-linejoin="round" transform="translate(18 3) scale(1.015 1)"><path d="M0 0V13H9 M16 0V8Q16 13 21 13T26 8V0 M33 13V0L39 10L45 0V13 M52 13L57 0H58L63 13M54 8H61 M80 2C67 -7 66 20 80 11 M87 13V0H93C99 0 99 7 93 7H87M92 7L98 13 M121 13V0L127 10L133 0V13"/><ellipse cx="109.5" cy="6.5" rx="5.6" ry="6.5"/></g></svg></strong><span>Enter</span></a></div>
 <button id="lang" hidden>日本語</button><a id="back" href="#menu" hidden>← Menu</a>
 <div id="menu" hidden><nav><a href="#reel">Reel</a><a href="#about">About</a><a href="mailto:kernel@lumacrom.com">Mail</a><a href="#projects">Projects</a></nav><a class="minor" href="#flight">Replay intro</a></div>
 <main hidden><section id="reel" hidden><h1>Reel</h1>
@@ -81,67 +81,97 @@ function bloom(a,x,y,r,s,k){
  a.save();a.translate(x,y);a.scale(r,s);let f=a.createRadialGradient(0,0,0,0,0,1)
  f.addColorStop(0,k);f.addColorStop(.36,k.slice(0,7)+'28');f.addColorStop(1,k.slice(0,7)+'00');a.fillStyle=f;a.fillRect(-1,-1,2,2);a.restore()
 }
+let mx=0,my=0,tx=0,ty=0
 function fibers(level){
- let b=layer(1500),a=b.getContext('2d');a.translate(750,750);a.globalCompositeOperation='lighter'
- let colors=['#1238c7','#2255ff','#397aff','#60adff','#beeaff']
- for(let j=0;j<1620;j++){
- let angle=rand()*TAU,curve=rand()*.14-.07,ph=rand()*TAU,k=.35+.65*rand(),inner=205+15*Math.sin(13*angle)+10*Math.sin(37*angle)+rand()*37,
- outer=604+35*Math.sin(angle*5)+14*Math.sin(32*angle)+rand()*55
- let bright=.45+.55*Math.pow(Math.cos(angle+.63),2),r0=rand()**2*.7
- if(j%4===0){
- a.beginPath()
- for(let n=0;n<50;n++){
- let f=n/60,r=inner+f*(outer-inner),aa=angle+curve*f+.017*Math.sin(13*f+ph)+.019*Math.sin(16*angle+f*8)
- a.lineTo(Math.cos(aa)*r,Math.sin(aa)*r)}
- a.globalAlpha=.19*k;a.strokeStyle='#459cff';a.lineWidth=1.25;a.stroke()
- }
- let tone=colors[Math.floor(5*rand())]
- for(let i=0;i<62;i++){
- let v=r0+rand()*(1-r0),r=inner+(outer-inner)*v,theta=angle+curve*v+.014*Math.sin(13*v+ph)+.019*Math.sin(16*angle+v*8)+.004*Math.cos(42*v+ph)
- let amp=(1+Math.sin(angle*37+v*3)*.4)*(.23+.77*Math.sin(Math.PI*(v+.08)))+.66*Math.exp(-Math.pow((v-.17-.04*Math.cos(angle*27))*12,2))
- let fuzz=level===2?16:4
- let x=r*Math.cos(theta)+(rand()-.5)*fuzz,y=r*Math.sin(theta)+(rand()-.5)*fuzz
- let m=rand()**4,sz=(level===2?2.7:1.6)*(.55+1.5*m)
- a.globalAlpha=clamp(k*amp*bright*(.25+.75*m)*(level===2?.65:1.2))
- a.fillStyle=tone;if(sz>2.6){a.beginPath();a.arc(x,y,sz*.57,0,TAU);a.fill()}else a.fillRect(x,y,sz,sz)
- if(i===0&&level<2){a.globalAlpha=.14*k;a.strokeStyle=tone;a.beginPath();a.moveTo(x,y);a.lineTo(x*.86,y*.86);a.stroke()}
+ const b=layer(240),a=b.getContext('2d')
+ const palette=['#020721','#051045','#082187','#123cd7','#2356ff','#478aff','#80bcff','#d7f3ff']
+ function dot(x,y,k){a.fillStyle=palette[Math.max(0,Math.min(7,Math.round(k)))];a.fillRect(Math.floor(x+120),Math.floor(y+120),1,1)}
+ if(level===0){
+ for(let y=-115;y<115;y++)for(let x=-115;x<115;x++){
+ let r=Math.hypot(x+.5,y+.5),q=Math.atan2(y+.5,x+.5)
+ if(r>36&&r<110)dot(x,y,1.7+Math.cos(2*q+1)*.7-.05*Math.abs(r-70))
  }}
+ for(let i=0;i<[560,200,65][level];i++){
+ let q=i*TAU/[560,200,65][level]+rand()*.007,light=.5+.5*Math.cos(2*q-1.3)
+ let inner=36+rand()*6+3*Math.sin(21*q),outer=109-rand()*11
+ let bend=rand()*.036-.018,ph=rand()*TAU
+ let start=level?rand()*.75:0,end=level?start+.05+rand()*.32:1
+ let base=rand()*2.5+1.2+light*1.3+level*.7
+ for(let j=start;j<Math.min(end,1);j+=.007){
+ let r=inner+j*(outer-inner),theta=q+bend*j+.018*Math.sin(j*9+ph)+.035*Math.sin(8*q+j*4)
+ let k=base+1.7*Math.cos(j*7-2)-2*S(.68,1,j)+.5*Math.sin(36*q)
+ if(level)k-=2.2
+ dot(r*Math.cos(theta),r*Math.sin(theta),k)
+ }}
+ if(!level){
+ for(let i=0;i<960;i++){
+ let q=i*TAU/960,r=36+Math.cos(19*q)*1.3+Math.sin(32*q)*.8
+ dot(r*Math.cos(q),r*Math.sin(q),3+Math.sin(q*8))
+ if(i%80<24)dot(111*Math.cos(q),111*Math.sin(q),1)
+ }}
+ if(level===2){
+ for(let i=0;i<85;i++){
+ let q=3.65+i*.005,r=83+Math.sin(i*.037)*7
+ for(let j=0;j<Math.sin(i/85*Math.PI)*6;j++)dot((r+j)*Math.cos(q),(r+j)*Math.sin(q),i<47?7:5)
+ }
+ for(let i=0;i<35;i++)dot(79*Math.cos(3.77+i*.006),79*Math.sin(3.77+i*.006),6)
+ }
  return b
+}
+function passage(t){
+ let fade=S(.14,.32,t)*S(.62,.48,t)
+ if(!fade)return
+ g.save();g.globalCompositeOperation='lighter'
+ g.globalAlpha=fade;bloom(g,0,0,u*.76,u*.72,'#0c3adbcc')
+ for(let i=0;i<62;i++){
+ let z=(i/62+t*2.36)%1,rad=u*.041*Math.pow(24,z),twist=2.8*z+t*5.2
+ g.save();g.translate(rad*.14*Math.sin(twist*2)+mx*z*u*.027,rad*.16*Math.cos(twist*2)+my*z*u*.027)
+ g.rotate((t-.34)*1.2);g.globalAlpha=fade*S(0,.22,z)*S(1,.79,z)*(.33+.65*Math.pow(Math.cos(z*10),4))
+ g.lineWidth=Math.max(.65,u*.0012)*(i%8?1:1.8)
+ g.strokeStyle=i%8?'#164bda':'#73bfff'
+ g.beginPath()
+ for(let j=0;j<=160;j++){
+ let angle=j*TAU/160,R=rad*(1+.18*Math.sin(3*angle+twist*2)+.09*Math.sin(5*angle-twist)+.06*Math.cos(angle*2+twist))
+ g.lineTo(Math.cos(angle)*R*1.36,Math.sin(angle)*R)
+ }
+ g.closePath();g.stroke();g.restore()
+ }
+ g.globalAlpha=fade;bloom(g,0,0,u*.16,u*.14,'#428effaa');bloom(g,0,0,u*.045,u*.037,'#c0eaffff');g.restore()
 }
 let layers
 const stars=Array.from({length:1280},()=>[rand()*TAU,rand(),rand()])
 function draw(v){
  g.setTransform(1,0,0,1,w/2,h/2);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='black';g.fillRect(-w,-h,2*w,2*h)
- let t=reduce?(v===1?1:0):v,flight=S(.2,.44,t),stop=S(.77,.99,t),depth=t*3.3,energy=S(.16,.48,t)*(1-stop)
- let sky=g.createLinearGradient(0,-h/2,0,h/2)
+ let t=reduce?(v===1?1:0):v,flight=S(.42,.63,t),stop=S(.77,.99,t),depth=t*3.3,energy=S(.42,.64,t)*(1-stop)
+ g.translate(mx*u*.029,my*u*.029);let sky=g.createLinearGradient(0,-h/2,0,h/2)
  sky.addColorStop(0,'#000104');sky.addColorStop(.52,'#010612');sky.addColorStop(.82,'#031e69');sky.addColorStop(1,'#144dfa')
  g.globalAlpha=flight;g.fillStyle=sky;g.fillRect(-w,-h,2*w,2*h)
  g.globalCompositeOperation='lighter'
  bloom(g,w*.23,h*.57,w*.86,h*.46,'#1569ffff')
  bloom(g,0,0,u*.58,u*.46,'#073ecc99')
- if(t<.48){
+ if(t<.39){
  if(!layers)layers=[0,1,2].map(fibers)
  g.globalAlpha=S(.48,.22,t)
  bloom(g,0,0,u*.77,u*.57,'#05207899')
  for(let i=0;i<3;i++){
- let z=1/(1-Math.min(.952,t*(2.12+.22*i))),d=u*(.84+i*.024)*z
- g.save();g.rotate((i-1)*.07+depth*(i-1)*.15)
- g.globalAlpha=S(.47-i*.034,.29-i*.022,t)
+ let z=1/(1-Math.min(.952,t*(2.64+.23*i))),d=u*(.84+i*.024)*z
+ g.save();g.imageSmoothingEnabled=false;g.translate(mx*i*u*.007,my*i*u*.007);g.rotate(depth*(i-1)*.035)
+ g.globalAlpha=S(.38-i*.035,.26-i*.022,t)*(i===1?.52:1)
  g.drawImage(layers[i],-d/2,-d/2,d,d)
  g.restore()
  }
- g.globalAlpha=.55*S(.31,.06,t);bloom(g,-.205*u,-.154*u,u*.142,u*.135,'#6ecbffff');bloom(g,.214*u,.136*u,u*.16,u*.13,'#316affee')
+ g.globalAlpha=.55*S(.31,.06,t);bloom(g,-.216*u,-.193*u,u*.142,u*.135,'#6ecbffff');bloom(g,.214*u,.136*u,u*.16,u*.13,'#316affee')
  g.globalCompositeOperation='source-over';g.globalAlpha=S(.47,.31,t)
  let r=u*.128*(1+t*3.9)
  let core=g.createRadialGradient(0,0,0,0,0,r*1.4);core.addColorStop(0,'#000000');core.addColorStop(.65,'#000001');core.addColorStop(1,'#00000000')
  g.fillStyle=core;g.fillRect(-2*r,-2*r,4*r,4*r)
  }
  g.globalCompositeOperation='lighter'
- let travel=t*.12+Math.max(0,Math.min(t,.77)-.21)*3.62+Math.max(0,t-.77)*(1-stop*.5)*3.62
+ passage(t);let travel=t*.12+Math.max(0,Math.min(t,.77)-.43)*4.6+Math.max(0,t-.77)*(1-stop*.5)*3.62
  for(let [a,b,d] of stars){
- let z=(b+travel)%1,A=a+.12*depth*(1-d),r=.018*u*Math.pow(89,z),x=Math.cos(A)*r,y=Math.sin(A)*r
+ let z=(b+travel)%1,A=a+.12*depth*(1-d),r=.018*u*Math.pow(89,z),x=Math.cos(A)*r+mx*z*u*.023,y=Math.sin(A)*r+my*z*u*.023
  if(Math.abs(x)>w*.9||Math.abs(y)>h*.9)continue
- let alpha=(.22+.78*d)*S(.04,.52,z)*(.17+.83*flight)*(1-.53*stop)
+ let alpha=(.22+.78*d)*S(.04,.52,z)*(.025+.975*flight)*(1-.53*stop)
  g.globalAlpha=alpha
  let l=energy*(.1+.51*d)*z,sz=(.45+d**3*2.1)*u/830
  if(l>.005){
@@ -156,7 +186,7 @@ function draw(v){
  bloom(g,0,0,u*.105,u*.097,'#67bfffff')
  bloom(g,0,0,u*.34,2,'#91beffdd')
  bloom(g,0,0,u*.02,u*.02,'#ffffffff')
- drawMetal(t)
+ drawMetal((t-.225)/.775)
  g.globalCompositeOperation='source-over';g.globalAlpha=stop
  bloom(g,0,0,w*.53,h*.54,'#00030eff')
 }
@@ -170,7 +200,7 @@ function drawMetal(t){
  let D=Math.min(w/Math.abs(dx),h/Math.abs(dy)),r=D*(.026+.99*z**3)
  let H=u*(.023+1.64*z**3),B=H*sw/sh
  g.save();g.globalCompositeOperation='screen';g.globalAlpha=S(0,.26,z)*S(.96,.81,t)*S(1,.85,z)
- g.translate(dx*r,dy*r);g.rotate(angle+1.16+.72*Math.sin(i+z*2.6))
+ g.translate(dx*r+mx*u*z*.048,dy*r+my*u*z*.048);g.rotate(angle+1.16+.72*Math.sin(i+z*2.6))
  g.scale(i%3===0?-1:1,1)
  g.drawImage(chromeArt,i%2*sw,0,sw,sh,-B/2,-H/2,B,H)
  g.globalAlpha*=.3;bloom(g,0,0,B*.48,H*.46,'#255fffaa')
@@ -178,11 +208,20 @@ function drawMetal(t){
  }
 }
 const portal=$('#portal'),cue=$('#cue'),enter=$('#enter'),menu=$('#menu'),main=$('main')
+addEventListener('pointermove',e=>{
+ if(reduce||e.pointerType==='touch'||active&&active!=='menu')return
+ tx=2*e.clientX/innerWidth-1;ty=2*e.clientY/innerHeight-1;request()
+})
+document.documentElement.addEventListener('pointerleave',()=>{tx=ty=0;request()})
 function paint(){
  raf=0;if(active&&active!=='menu')return
  let distance=Math.max(1,document.documentElement.scrollHeight-innerHeight)
  p=active?1:clamp(scrollY/distance)
  if(!active&&scrollY>=distance-2)p=1
+ mx+=(tx-mx)*.15;my+=(ty-my)*.15
+ if(Math.abs(tx-mx)+Math.abs(ty-my)>.002)request()
+ enter.style.translate=mx*6+'px '+my*6+'px'
+ menu.querySelector('nav').style.translate=mx*4+'px '+my*4+'px'
  draw(p)
  cue.hidden=!!active||p===1
  enter.hidden=!!active||p!==1
