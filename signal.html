@@ -1,0 +1,183 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Lumacrom — Signal / Motion study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:590svh;background:#010207;color:#f5f8ff;font:11px Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;scrollbar-width:none}html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+canvas,main{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}main{padding:clamp(21px,4vw,68px);display:flex;flex-direction:column;justify-content:space-between}header,footer{white-space:nowrap;text-shadow:0 1px 6px #000;display:flex;align-items:center;justify-content:space-between}a,button{color:inherit;text-decoration:none;pointer-events:auto}button{background:none;border:none;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:14px 0;cursor:pointer}header svg{width:131px;margin-left:-12px;display:block}nav{display:flex;gap:26px;align-items:center}a:hover,button:hover{color:#89caff}
+footer{font:10px monospace;letter-spacing:.14em;color:#cbdcf7}#name{color:white;margin-left:12px}#track{height:1px;width:14vw;background:#ffffff33}#fill{height:100%;background:#fff;transform-origin:left}#next{position:absolute;left:50%;transform:translateX(-50%);color:white}
+#enter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:min(45vw,190px);font-size:10px;letter-spacing:.3em}#enter img,#enter svg{display:block;width:100%}#enter img{filter:brightness(0) invert(1)}#enter span{display:inline-block;margin-top:30px;border-bottom:1px solid;padding:10px}
+body:has(#enter:not([hidden]):is(:hover,:focus-visible,:active)){background:#eeeae1;color:#141516}body:has(#enter:not([hidden]):is(:hover,:focus-visible,:active)) canvas{opacity:0}body:has(#enter:is(:hover,:focus-visible,:active)) #enter img{filter:brightness(.1)}canvas,body,#enter img{transition:.25s opacity,.25s background,.25s filter}
+@media(max-width:650px){header svg{width:104px}nav{gap:15px}#next{position:static;transform:none}#track{display:none}footer{font-size:9px}}
+</style>
+<body><canvas id="scene"></canvas><canvas id="dust"></canvas><main><header><div id="brand"><svg role="img" aria-label="Lumacrom" viewBox="0 0 192 21"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" transform="translate(18 3) scale(1.015 1)"><path d="M0 0V13H9 M16 0V8Q16 13 21 13T26 8V0 M33 13V0L39 10L45 0V13 M52 13L57 0H58L63 13M54 8H61 M80 2C67 -7 66 20 80 11 M87 13V0H93C99 0 99 7 93 7H87M92 7L98 13 M121 13V0L127 10L133 0V13"/><ellipse cx="109.5" cy="6.5" rx="5.6" ry="6.5"/></g></svg></div><nav><button id="lang">日本語</button><a id="reel" href="./#reel">Reel ↗︎</a></nav></header>
+<a id="enter" href="./#menu" hidden><img src="assets/Lumacrom_Mark.webp" alt=""><strong><svg role="img" aria-label="Lumacrom" viewBox="0 0 192 21"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" transform="translate(18 3) scale(1.015 1)"><path d="M0 0V13H9 M16 0V8Q16 13 21 13T26 8V0 M33 13V0L39 10L45 0V13 M52 13L57 0H58L63 13M54 8H61 M80 2C67 -7 66 20 80 11 M87 13V0H93C99 0 99 7 93 7H87M92 7L98 13 M121 13V0L127 10L133 0V13"/><ellipse cx="109.5" cy="6.5" rx="5.6" ry="6.5"/></g></svg></strong><span>Enter</span></a>
+<footer><div id="caption"><b id="num"></b><span id="name"></span></div><button id="next"></button><div id="track"><div id="fill"></div></div></footer></main>
+<script>
+const $=s=>document.getElementById(s),c=$('scene'),gl=c.getContext('webgl2',{alpha:false,antialias:true}),d=$('dust'),ctx=d.getContext('2d')
+let p=0,tx=0,ty=0,mx=0,my=0,roll=0,turn=0,ja=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('ja'),W,H,raf=0
+const pre=`#version 300 es
+precision highp float;
+uniform vec2 res, mouse;
+uniform float t,turn;
+#define S smoothstep
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+`
+function program(v,f){
+ const a=gl.createProgram()
+ for(let [type,code] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,'out vec4 frag;\n'+f]]){
+ let b=gl.createShader(type);gl.shaderSource(b,pre+code);gl.compileShader(b);if(!gl.getShaderParameter(b,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(b));gl.attachShader(a,b)}
+ gl.linkProgram(a);if(!gl.getProgramParameter(a,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(a))
+ const locations={};let l=k=>locations[k]??(locations[k]=gl.getUniformLocation(a,k));if(v.includes("uniform float id"))metalId=l("id");return ()=>{gl.useProgram(a);gl.uniform2f(l('res'),c.width,c.height);gl.uniform2f(l('mouse'),mx,-my);gl.uniform1f(l('t'),p);gl.uniform1f(l('turn'),roll)}
+}
+let bg,metal,metalId
+function init(){
+bg=program(`void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}`,`
+float hash(vec2 p){vec3 x=fract(p.xyx*vec3(.1031,.103,.0973));x+=dot(x,x.yzx+33.33);return fract((x.x+x.y)*x.z);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float mist(vec2 p){return .52*n(p)+.27*n(p*2.1)+.14*n(p*4.3)+.07*n(p*9.);}
+void main(){
+float h=min(res.x,res.y);
+vec2 q=(gl_FragCoord.xy-.5*res)/h-mouse*.023;
+float r=length(q),zoom=1.+t*.72+9.*pow(S(.04,.41,t),3.);
+vec2 v=q/zoom;
+float k=460.+t*900.;
+vec2 a=(floor(v*k)+.5)/k;
+float R=length(a),A=atan(a.y,a.x)+turn*.22+t*.63;
+vec2 dir=vec2(cos(A),sin(A));
+float cloud=mist(q*3.+vec2(t*5.,1.)+mouse*.04);
+vec3 blue=vec3(.036,.25,1.);
+vec3 col=vec3(.002,.005,.016)+blue*pow(cloud,3.)*.39*exp(-r*2.);
+if(t<.42){
+float warp=mist(dir*6.+R*4.);
+float edge=.147+.025*(warp-.5);
+float f=R-edge;
+vec2 rays=rot(.13*sin(f*18.)*(warp-.5)+.09*f)*dir;
+float strands=n(rays*156.+f*11.)*.52+n(rays*63.+f*7.)*.35+n(rays*323.)*.28;
+float l=pow(strands,3.)*(.35+warp*1.6)*(.32+n(a*93.));
+float iris=S(-.002,.006,f)*(1.-S(.21,.42,R+.11*(warp-.5)));
+float rip=abs(f-.055-.043*(n(dir*18.)-.5));
+float b=iris*(l*2.2+.18+.7*exp(-rip*105.)*strands)*exp(-max(f,0.)*7.);
+b+=exp(-abs(f)*250.)*(.32+strands*1.07)+.24*exp(-abs(f)*34.);
+b+=.32*exp(-abs(R-.345)*70.)*warp*strands;
+b*=.87+.5*cos(A*2.+.98)+.24*sin(A*5.);
+col+=blue*b+vec3(.15,.69,1.)*pow(max(b,0.),2.)*.64+vec3(.82,.92,1.)*pow(max(b,0.),4.)*.18;
+col*=mix(1.,1.-S(.31,.43,t),S(.55,.92,r));
+}
+float mid=S(.19,.39,t)*(1.-S(.68,.96,t));
+vec2 z=q+vec2(.08*sin(t*11.),.03*cos(t*20.));
+float glow=exp(-length(z)*4.);
+col+=mid*(blue*(glow*(.4+cloud*2.)+pow(cloud,4.)*1.8)+vec3(.5,.88,1.)*pow(glow,6.));
+float flare=exp(-abs(z.y)*550.)*exp(-abs(z.x)*6.);
+col+=mid*vec3(.55,.84,1.)*flare;
+col+=vec3(.3,.65,1.)*exp(-r*16.)*S(.66,.79,t)*(1.-S(.8,.93,t));
+col=1.-exp(-col*1.45);
+col*=1.-S(.84,.997,t);
+frag=vec4(col+(hash(gl_FragCoord.xy)-.5)*.021,1.);
+}`)
+metal=program(`
+out vec3 N,P;
+uniform float id;
+const float tau=6.283185;
+vec3 shape(float u,float v){
+ float a=u*tau,b=v*tau;
+ float s=a*1.5+t*5.+id+turn;
+ float w=cos(b)*(.18+.05*cos(3.*a+t*6.)),h=sin(b)*.056;
+ vec2 x=rot(s)*vec2(w,h);
+ float R=.74+.09*sin(3.*a+t*4.)+x.x;
+ return vec3(R*cos(a),R*sin(a),x.y+.32*sin(2.*a+t*5.));
+}
+vec3 pose(vec3 p){
+ p.xy=rot(t*5.+turn+id*2.)*p.xy;
+ p.yz=rot(.43+.38*cos(t*8.+id)+mouse.y*.45)*p.yz;
+ p.xz=rot(.46*sin(t*11.+id)+mouse.x*.53)*p.xz;
+ p.xy=rot(id+t*3.)*p.xy;
+ return p;
+}
+void main(){
+ int i=gl_VertexID/6,j=gl_VertexID%6;
+ float u=float(i/24+int(j==1||j==2||j==4))/208.;
+ float v=float(i%24+int(j==2||j==4||j==5))/24.;
+ vec3 L=shape(u,v);
+ N=pose(normalize(cross(shape(u+.0001,v)-shape(u-.0001,v),shape(u,v+.0001)-shape(u,v-.0001))));
+ P=pose(L);
+ P.z+=-3.5+(t-.3)*10.-id*1.42;
+ P.xy+=mouse*.14+vec2(.14*sin(t*12.+id),.09*cos(t*15.));
+ gl_Position=vec4(P.xy*1.52*min(res.x,res.y)/res,-P.z*1.006-.1,-P.z);
+}`,`
+in vec3 P,N;
+void main(){
+ vec3 v=normalize(P),n=normalize(N);if(dot(v,n)>0.)n=-n;
+ vec3 r=reflect(v,n);
+ float y=r.y+.19*sin(4.*r.x+P.z*1.8)+.14*r.z;
+ float rim=pow(1.-abs(dot(n,v)),3.);
+ float box=S(.22,.25,y)*(1.-S(.55,.78,y));
+ float strip=exp(-abs(y+.38)*45.)+.8*exp(-abs(y-.83)*74.);
+ vec3 col=vec3(.009,.014,.029)+vec3(.53,.65,.86)*pow(max(y,0.),3.)+vec3(.95,.98,1.)*(box*(.65+.33*r.x)+strip);
+ col+=vec3(.04,.27,1.)*(S(-.8,-.74,y)*(1.-S(-.69,-.38,y))+.6*rim);
+ col+=vec3(.65,.83,1.)*(rim*.82+pow(max(0.,dot(r,normalize(vec3(-.6,.3,.5)))),36.)*2.);
+ col=mix(col,vec3(.04,.19,.56),S(1.,6.,-P.z)*.62);
+ frag=vec4(col,S(.23,.37,t)*(1.-S(.75,.85,t)));
+}`)
+}
+let seed=7,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+const stars=Array.from({length:1550},()=>[rand()*6.283,rand(),rand(),rand()])
+function smooth(a,b,x){let y=Math.min(1,Math.max(0,(x-a)/(b-a)));return y*y*(3-2*y)}
+function draw(){
+ let H0=Math.min(W,H),x=W/2+mx*.023*H0,y=H/2+my*.023*H0
+ if(bg&&metal){
+ gl.viewport(0,0,c.width,c.height);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);bg();gl.drawArrays(gl.TRIANGLES,0,3)
+ if(p>.23&&p<.85){
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+ metal();let id=metalId
+ for(let i=2;i>=0;i--){gl.uniform1f(id,i);gl.drawArrays(gl.TRIANGLES,0,208*24*6)}
+ }}
+ ctx.clearRect(0,0,W,H)
+ let speed=smooth(.52,.8,p),end=1-smooth(.83,1,p)
+ if(!metal){let g=ctx.createRadialGradient(x,y,0,x,y,H0*.49);g.addColorStop(0,'black');g.addColorStop(.33,'#165ffb');g.addColorStop(1,'#010207');ctx.fillStyle=g;ctx.globalAlpha=end;ctx.fillRect(0,0,W,H)}
+ ctx.globalCompositeOperation='lighter'
+ for(let [a,b,e,f] of stars){
+ let z=(b+12-p*1.9-speed*1.7)%1,angle=a+p*.45+roll*(1-speed)*.15
+ let rad=H0*(.025+e*.63)/(.07+z)*(1-.74*speed)
+ let X=rad*Math.cos(angle)+mx*(1-z)*32,Y=rad*Math.sin(angle)+my*(1-z)*32
+ let xx=x+X,yy=y+Y
+ if(xx<0||xx>W||yy<0||yy>H)continue
+ let alpha=(.11+.89*smooth(.11,.33,p))*(1-z)*end*(.2+.8*f)
+ let size=(.7+f*1.45)/(.35+z),len=speed*.34*(1-z)*(1-z)
+ ctx.globalAlpha=alpha;ctx.fillStyle=f>.81?'#def6ff':'#3485ff'
+ if(speed<1){ctx.globalAlpha=alpha*(1-speed);ctx.fillRect(Math.round(xx),Math.round(yy),Math.ceil(size),Math.ceil(size))}
+ if(speed>0){ctx.globalAlpha=alpha*speed;ctx.lineWidth=.4+f*1.3;ctx.strokeStyle=ctx.fillStyle;ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-X*len,yy-Y*len);ctx.stroke()}
+ }
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1
+}
+let reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
+function paint(){
+ raf=0
+ let target=Math.max(0,Math.min(1,scrollY/(document.documentElement.scrollHeight-innerHeight)))
+ p+=(target-p)*(reduced?1:.19);if(Math.abs(target-p)<.0004)p=target
+ mx+=(tx-mx)*.13;my+=(ty-my)*.13;roll+=(turn-roll)*.12
+ if(p!==target||Math.abs(mx-tx)+Math.abs(my-ty)+Math.abs(roll-turn)>.002)request()
+ draw()
+ let i=p<.26?0:p<.64?1:p<.965?2:3
+ $('enter').hidden=i!==3;$('brand').style.visibility=i===3?'hidden':'visible'
+ $('num').textContent='0'+(i+1)+' / 04';$('name').textContent=(ja?['虹彩','反射','光速','']:['Iris','Reflection','Velocity',''])[i]
+ $('next').textContent=i===3?(ja?'もう一度 ↑':'Replay ↑'):(ja?'スクロール ↓':'Scroll ↓')
+ $('fill').style.transform='scaleX('+p+')'
+}
+function request(){if(!raf)raf=requestAnimationFrame(paint)}
+function size(){
+ let k=Math.min(devicePixelRatio,1.65,1750/Math.max(innerWidth,innerHeight))
+ W=c.width=d.width=Math.round(innerWidth*k);H=c.height=d.height=Math.round(innerHeight*k);request()
+}
+function language(){
+ document.documentElement.lang=ja?'ja':'en';$('lang').textContent=ja?'EN':'日本語'
+ $('reel').textContent=ja?'リール ↗︎':'Reel ↗︎'
+ $('enter').querySelector('span').textContent=ja?'入る':'Enter'
+ for(let key of ['reel','enter'])$(key).href='./?lang='+(ja?'ja':'en')+(key==='reel'?'#reel':'#menu')
+ request()
+}
+$('lang').onclick=()=>{ja=!ja;language()}
+$('next').onclick=()=>scrollTo({top:(p<.26?.41:p<.64?.775:p<.965?1:0)*(document.documentElement.scrollHeight-innerHeight),behavior:reduced?'instant':'smooth'})
+onpointermove=e=>{if(!reduced){tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;request()}}
+onpointerdown=e=>{if(!reduced&&!e.target.closest('a,button')){turn+=e.clientX>innerWidth/2?.72:-.72;request()}}
+onresize=size;onscroll=request
+if(gl){try{init()}catch(e){console.error(e);metal=null}}
+size();language()
+</script></body></html>
