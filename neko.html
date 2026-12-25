@@ -117,17 +117,25 @@ function cameo(model,isEye){
  group.userData.height=box.getSize(new V()).y;group.userData.power=power
  obj.traverse(m=>{
  if(!m.isMesh)return
- if(!isEye&&/^(body|hands)/.test(m.name)){
+ if(!isEye&&/^(body|hands|pants|shoes|head)/.test(m.name)){
  m.updateMatrix()
- let geo=m.geometry.clone(),pos=geo.attributes.position
- let inv=m.matrix.clone().invert(),v=new V()
+ const geo=m.geometry.clone(),pos=geo.attributes.position,orig=pos.clone(),inv=m.matrix.clone().invert(),v=new V()
+ m.geometry=geo; m.frustumCulled=false
+ ;(group.userData.motion??=[]).push(t=>{
  for(let j=0;j<pos.count;j++){
- v.fromBufferAttribute(pos,j).applyMatrix4(m.matrix)
- let side=Math.sign(v.x),a=Math.max(0,Math.abs(v.x)-1.05),y=v.y-6.74
- if(a>0&&v.y>5.65){v.x=side*(1.05+a*.64+y*.72);v.y=6.74+y*.69-a*.67;v.z+=a*.39}
+ v.fromBufferAttribute(orig,j).applyMatrix4(m.matrix)
+ let side=Math.sign(v.x),a=Math.abs(v.x)-1.07,y=v.y-6.74
+ if(/^(body|hands)/.test(m.name)&&a>0&&v.y>5.65){
+ let angle=.91+.23*sin(t+side*1.4),x=a*cos(angle)+y*sin(angle)
+ v.x=side*(1.07+x);v.y=6.74+y*cos(angle)-a*sin(angle);v.z+=a*(.36+.23*cos(t+side))
+ }else if(/^(pants|shoes)/.test(m.name)){
+ let d=Math.max(0,3.95-v.y),angle=.23+.29*sin(t*.88+side*1.65)
+ v.z-=d*sin(angle);v.y+=d*(1-cos(angle));v.x+=side*d*(.1+.057*sin(t))
+ }else if(m.name.startsWith('head')){let angle=.19*sin(t*.71),x=v.x;v.x=x*cos(angle)+v.z*sin(angle);v.z=v.z*cos(angle)-x*sin(angle)}
  v.applyMatrix4(inv);pos.setXYZ(j,v.x,v.y,v.z)
  }
- geo.computeVertexNormals();m.geometry=geo
+ pos.needsUpdate=true;geo.computeVertexNormals()
+ })
  }
  let tex=m.material.map
  if(!tex){m.material=new T.MeshBasicMaterial({color:0x0a0a10});return}
@@ -140,7 +148,8 @@ function cameo(model,isEye){
  scene.add(group);return group
 }
 const pair=[cameo(complete,false),cameo(complete,false)]
-const eyes=Array.from({length:9},(_,i)=>{
+const eyeSizes=Array.from({length:17},(_,i)=>(i<9?.27:.68)+((i*7+3)% (i<9?9:8)+Math.random()*.83)*(i<9?.044:.071))
+const eyes=Array.from({length:17},(_,i)=>{
  let m=cameo(eye,true)
  let halo=new T.Sprite(new T.SpriteMaterial({map:haloTex(),transparent:true,depthWrite:false,blending:T.AdditiveBlending,color:0x539bff}))
  halo.scale.setScalar(m.userData.height*2.9);m.add(halo);m.userData.halo=halo
@@ -161,6 +170,16 @@ const giants=[-1,1].map(side=>{
  let tex=m.material.map
  tex.colorSpace=T.NoColorSpace;tex.magFilter=T.NearestFilter
  let mat=surface(tex,false)
+ const src=m.material
+ mat.uniforms.rough={value:src.roughness};mat.uniforms.metal={value:src.metalness}
+ mat.uniforms.emission={value:src.emissiveMap||tex}
+ if(src.emissiveMap){src.emissiveMap.magFilter=T.NearestFilter;src.emissiveMap.colorSpace=T.NoColorSpace}
+ mat.fragmentShader='uniform float rough,metal;uniform sampler2D emission;\n'+mat.fragmentShader.replace('float wash=',`
+ vec3 halfDir=normalize(v+normalize(vec3(-.6,.8,.38)));
+ float shine=pow(max(0.,dot(n,halfDir)),mix(120.,5.,rough*rough));
+ col+=mix(vec3(.23,.33,.47),base,metal)*shine*(1.-rough);
+ col+=base*.078+${src.emissiveMap?'texture2D(emission,tex).rgb*1.45':'vec3(0.)'};
+ float wash=`)
  mat.fragmentShader=mat.fragmentShader.replace('col=base*','col=base*vec3(.09,.1,.16)+base*.8*')
  m.material=mat
  }})
@@ -199,6 +218,14 @@ void main(){
   glow+=c*smoothstep(.45,.95,max(c.r,max(c.g,c.b)));
  }
  vec3 col=src/13.+glow*.043;
+ vec3 redBloom=vec3(0.);
+ for(int i=0;i<16;i++){
+  d=mat2(-.737,.676,-.676,-.737)*d;
+  float r=(float(i)+.5)/16.;
+  vec3 hot=texture2D(colorMap,st+d*pixel*(1.+r*r*15.)).rgb;
+  redBloom+=vec3(1.,.012,.016)*smoothstep(.42,.89,hot.r-max(hot.g,hot.b));
+ }
+ col+=redBloom*.11;
  vec2 uv=st-.5;
  float edge=smoothstep(.21,.53,length(uv));
  for(int i=0;i<15;i++){
@@ -285,20 +312,22 @@ for(let i=0;i<38;i++){
  let z=4+i*1.82,a=i*2.4,r=1.25+rand()*1.75,m=new T.Mesh(new T.DodecahedronGeometry(1,0),rock)
  m.position.copy(path(z)).add(new V(cos(a)*r,sin(a)*r,0));m.scale.set(1,.6+rand()*.4,.7).multiplyScalar(.04+rand()**2*.32);scene.add(m);stones.push(m)
 }
-const rod=new T.CylinderGeometry(1,1,1,8,1,false),up=new V(0,1,0)
-const beams=Array.from({length:4},(_,i)=>{
- let group=new T.Group()
- for(let [radius,color,alpha] of [[1,0xffe0bb,1],[1.5,0xff1623,.61],[2,0xff0b22,.39],[2.8,0xff0820,.23],[4,0xff0820,.14],[6,0xff0820,.09],[9,0xff0820,.05],[14,0xff0820,.025]]){
- let m=new T.Mesh(rod,new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
- m.scale.set(radius,1,radius);m.userData.gain=alpha;group.add(m)
- }
- scene.add(group);return group
+const up=new V(0,1,0)
+const beams=Array.from({length:4},()=>{
+ const m=new T.Mesh(new T.CapsuleGeometry(1,2,3,8),new T.ShaderMaterial({
+ uniforms:{power:{value:1},span:{value:1}},
+ vertexShader:`uniform float span;void main(){
+ vec3 v=position;v.y+=sign(v.y)*(span-1.);
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}`,
+ fragmentShader:`uniform float power;void main(){gl_FragColor=vec4(vec3(1.,.018,.034),power);}`,
+ transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+ m.frustumCulled=false;scene.add(m);return m
 })
 function pipe(m,start,end,radius,gain){
  let axis=end.clone().sub(start)
- m.scale.set(radius,axis.length(),radius)
+ m.scale.setScalar(radius);m.material.uniforms.span.value=axis.length()/(2*radius)
  m.position.copy(start).lerp(end,.5);m.quaternion.setFromUnitVectors(up,axis.normalize())
- for(let child of m.children)child.material.opacity=child.userData.gain*gain*(1-S(.8,.875,p))
+ m.material.uniforms.power.value=gain*(1-S(.8,.875,p))
 }
 let W,H,p=0,mx=0,my=0,tx=0,ty=0,tap=0,ja=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('ja')
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -329,22 +358,22 @@ function frame(ms){raf=0;
  obj.children[0].quaternion.fromArray(blondAnim.evaluate(blond.animations[0].duration*p*1.08))
  }
  pair.forEach((m,i)=>{
- let u=(p-.043-i*.022)/(.133+i*.045)
+ let u=(p-.043-i*.022)/(.119+i*.038)
  m.visible=u>0&&u<1
  if(!m.visible)return
- let z=12*(1-u)+.26,side=i?1:-1
- m.position.set(side*Math.min(1,cam.aspect*.86)*(1.57+.37*sin(pi*u)),(.41-i*.88)+.22*sin(6*u),-z).applyMatrix4(cam.matrixWorld)
- m.quaternion.copy(cam.quaternion);m.rotateY(-side*(.32+.19*sin(5*u)));m.rotateZ(side*(.15+.28*u));m.rotateX(-.22)
+ let z=12*(1-u)+.26,side=i?1:-1,beat=t*2.18+u*6.3+i*2.56;for(let move of m.userData.motion)move(beat)
+ m.position.set(side*Math.min(1,cam.aspect*.86)*(1.57+.37*sin(pi*u)),(.41-i*.88)+.22*sin(6*u)+.19*sin(beat),-z).applyMatrix4(cam.matrixWorld)
+ m.quaternion.copy(cam.quaternion);m.rotateY(-side*(.32+.19*sin(5*u)));m.rotateZ(side*(.16+.21*sin(beat*.7)));m.rotateX(-.22+.18*cos(beat))
  m.scale.setScalar((i?1.55:2.24)*aspect*S(0,.23,u)/m.userData.height)
  })
  eyes.forEach((m,i)=>{
- let u=(p-.16-i*.054)/.216
- m.visible=u>0&&u<1
+ let late=i>=9,u=late?(p-.525-(i-9)*.029)/.375:(p-.16-i*.054)/.216
+ m.visible=u>0&&u<1&&p<.865
  if(!m.visible)return
- let angle=i*2.397+.76,rad=1.48+(i%3)*.57
- m.position.set(cos(angle)*rad*aspect,sin(angle)*rad,-14*(1-u)-.2).applyMatrix4(cam.matrixWorld)
- m.lookAt(cam.position);m.rotateY(.18*sin(t+i));m.rotateX(.14*cos(2*i+t));m.rotateZ(angle)
- m.scale.setScalar((.35+.11*(i%4))*aspect*S(0,.24,u)/m.userData.height)
+ let angle=late?[.16,2.83,4.29,1.22,5.52,3.63,2.18,4.96][i-9]:i*2.397+.76,rad=1.48+(i%3)*.57
+ let radius=late?(2.93+1.3*sin(i*1.83)):rad,depth=late?10.6-6.7*u:14*(1-u)+.2;m.position.set(cos(angle)*radius*(late?Math.min(1.48,cam.aspect):aspect),sin(angle)*radius*(late?.78:1),-depth).applyMatrix4(cam.matrixWorld)
+ m.lookAt(cam.position);m.rotateY(.18*sin(t*(late?.43:1)+i));m.rotateX(.14*cos(2*i+t*(late?.43:1)));m.rotateZ(angle)
+ m.scale.setScalar(eyeSizes[i]*aspect*S(0,.24,u)*(1-S(.797,.865,p))/m.userData.height)
  let a=t*(1.36+i*.11)+i*2.312+u*.9,k=Math.floor(a),r=a-k
  let noise=n=>.5+.5*sin((n+71*i)*134.786)
  let flash=.09+.74*(noise(k)*(1-S(0,1,r))+noise(k+1)*S(0,1,r))**3
@@ -371,7 +400,7 @@ function frame(ms){raf=0;
  if(!i){
  let center=U.beam.value.copy(h).add(new V(-sin(a),cos(a),0).multiplyScalar(.96*cos(p*24+t*.28))).add(new V(0,0,.42+.55*sin(p*30)))
  let vec=U.axis.value.set(cos(a),sin(a),.95*sin(19*p+.65)).normalize()
- pipe(m,center.clone().addScaledVector(vec,-9),center.clone().addScaledVector(vec,9),.008, .8)
+ pipe(m,center.clone().addScaledVector(vec,-9),center.clone().addScaledVector(vec,9),.012, .94)
  }else{
  let progress=p*(3.5+i*.44)+[0,.56,.18,.82][i],cycle=Math.floor(progress),u=progress-cycle
  let hash=n=>{let v=sin(71*i+cycle*32+n*53)*4387;return v-Math.floor(v)}
@@ -380,7 +409,7 @@ function frame(ms){raf=0;
  let start=U.rails.value[i-1].set(radius*aspect*cos(angle),radius*sin(angle),-17*(1-u)**1.65+.55).applyMatrix4(cam.matrixWorld)
  let far=new V((hash(3)-.5)*4,(hash(4)-.5)*3,-24-hash(5)*9).applyMatrix4(cam.matrixWorld)
  let dir=U.directions.value[i-1].subVectors(far,start).normalize()
- pipe(m,start,far,.011+.007*hash(6),S(.08,.31,u)*(1-S(.9,1,u)))
+ pipe(m,start,far,.014+.005*hash(6),S(.08,.31,u)*(1-S(.9,1,u)))
  }
  })
  if(p<.995){
