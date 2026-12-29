@@ -1,0 +1,231 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumacrom — Burger-Square-v01</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%20fill%3D%22%23202126%22%3E%3Cpath%20d%3D%22M5%2035Q5%2033%207%2033H49Q51%2033%2051%2035A44%2044%200%200%200%2093%2077Q95%2077%2095%2079V121Q95%20123%2093%20123H7Q5%20123%205%20121Z%22%2F%3E%3Cpath%20d%3D%22M123%2021A33%2033%200%201%200%20123%2049L105%2035Z%22%2F%3E%3C%2Fsvg%3E">
+<style>
+*{box-sizing:border-box}html{background:#020308;scrollbar-width:none}::-webkit-scrollbar{display:none}body{margin:0;height:820svh;font:11px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:white}canvas,main{position:fixed;inset:0;width:100%;height:100%}main{pointer-events:none;padding:clamp(18px,4vw,50px);display:flex;flex-direction:column;justify-content:space-between;mix-blend-mode:difference}nav,footer{display:flex;align-items:center;gap:24px}nav svg{width:108px;margin-right:auto}button,a{pointer-events:auto;color:inherit;text-decoration:none;cursor:pointer;background:none;border:0;padding:10px 0;font:inherit;text-transform:inherit;letter-spacing:inherit}footer{justify-content:space-between}#enter{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(38vw,180px);color:#202126;opacity:0}#enter svg{display:block;width:100%;margin:0 auto 32px}#enter svg:first-child{width:60%;transition:transform .45s}#enter:hover svg:first-child{transform:scale(1.09)}#enter span{font-size:10px;letter-spacing:.29em}
+</style></head><body><canvas></canvas><main><nav><svg role="img" aria-label="Lumacrom" viewBox="0 0 192 21"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" transform="translate(18 3) scale(1.015 1)"><path d="M0 0V13H9 M16 0V8Q16 13 21 13T26 8V0 M33 13V0L39 10L45 0V13 M52 13L57 0H58L63 13M54 8H61 M80 2C67 -7 66 20 80 11 M87 13V0H93C99 0 99 7 93 7H87M92 7L98 13 M121 13V0L127 10L133 0V13"/><ellipse cx="109.5" cy="6.5" rx="5.6" ry="6.5"/></g></svg><button id="lang">JP</button><a id="reel" href="./#reel">Reel</a></nav><footer><span id="meter">000</span><button id="cue">Scroll</button></footer></main><a id="enter" hidden href="./#menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="#202126"><path d="M5 35Q5 33 7 33H49Q51 33 51 35A44 44 0 0 0 93 77Q95 77 95 79V121Q95 123 93 123H7Q5 123 5 121Z"/><path d="M123 21A33 33 0 1 0 123 49L105 35Z"/></svg><svg role="img" aria-label="Lumacrom" viewBox="0 0 192 21"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" transform="translate(18 3) scale(1.015 1)"><path d="M0 0V13H9 M16 0V8Q16 13 21 13T26 8V0 M33 13V0L39 10L45 0V13 M52 13L57 0H58L63 13M54 8H61 M80 2C67 -7 66 20 80 11 M87 13V0H93C99 0 99 7 93 7H87M92 7L98 13 M121 13V0L127 10L133 0V13"/><ellipse cx="109.5" cy="6.5" rx="5.6" ry="6.5"/></g></svg><span>Enter</span></a>
+<script type="module">
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js'
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),R=new T.WebGLRenderer({canvas,antialias:false}),scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.035,210)
+const pi=Math.PI,S=(a,b,x)=>T.MathUtils.smoothstep(x,a,b),V=T.Vector3
+let seed=17,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+const u={p:{value:0},t:{value:0},size:{value:new T.Vector2()},look:{value:new T.Vector2()}}
+const vert='varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}'
+const glsl=`
+varying vec2 st;uniform float p,t;uniform vec2 size,look;
+float hash(vec2 x){vec3 q=fract(x.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float noise(vec2 x){vec2 a=floor(x),b=fract(x);b=b*b*(3.-2.*b);return mix(mix(hash(a),hash(a+vec2(1,0)),b.x),mix(hash(a+vec2(0,1)),hash(a+1.),b.x),b.y);}
+`
+const backdrop=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:u,depthWrite:false,vertexShader:vert,fragmentShader:glsl+`
+void main(){
+ vec2 q=(st-.5)*size/min(size.x,size.y);
+ float a=length(q);
+ vec3 dark=vec3(.006,.009,.022);
+ vec3 sky=dark+vec3(.038,.11,.27)*exp(-a*4.)*smoothstep(.12,.28,p);
+ sky+=smoothstep(.39,.56,p)*vec3(.21,.32,.49)*exp(-abs(q.y+.08)*6.);
+ if(p<.32){
+ float fly=smoothstep(.018,.315,p);
+ vec2 xy=q/(.325+fly*fly*2.55);
+ float r=length(xy);
+ vec3 n=vec3(xy,sqrt(max(.0001,1.-r*r)));
+ vec2 gaze=look*vec2(.37,.32)*(1.-smoothstep(.01,.138,p));
+ vec3 axis=normalize(vec3(gaze,1.)),right=normalize(cross(vec3(0,1,0),axis));
+ vec2 iris=vec2(dot(n,right),dot(n,cross(axis,right)))/.573;
+ float d=length(iris),ang=atan(iris.y,iris.x);
+ float pupil=.345+.009*sin(t*1.9)+.09*fly;
+ vec2 v=vec2(ang*54.,d*5.);
+ float fiber=noise(v+noise(v*.18)*3.)*.52+noise(v*2.8)*.32+noise(v*6.)*.16;
+ float vein=abs(sin(ang*32.+noise(xy*12.)*4.+noise(xy*45.)*.61));
+ float edge=smoothstep(.53,.96,length(iris));
+ vec3 sclera=vec3(.79,.77,.73)-vec3(.04,.17,.19)*edge*exp(-vein*14.)*smoothstep(.94,1.32,d);
+ sclera+=.065*(noise(xy*74.)-.5);
+ float ridge=.56+.08*noise(v*.24)+.055*fiber;
+ vec3 pigment=mix(vec3(.014,.056,.091),vec3(.36,.78,.86),smoothstep(.22,.79,fiber));
+ pigment+=vec3(.42,.235,.095)*exp(-abs(d-ridge)*23.)*fiber;
+ pigment*=.34+.8*sin(clamp((d-pupil)/(1.-pupil),0.,1.)*3.14);
+ pigment*=1.-.8*smoothstep(.81,.99,d+.04*fiber);
+ vec3 eye=mix(mix(vec3(.002,.006,.012),pigment,smoothstep(pupil,pupil+.035,d+.012*fiber)),sclera,smoothstep(.98,1.035,d+.03*fiber));
+ // Broad key, cool side bounce, warm lower bounce, reflected softboxes on the cornea.
+ float key=max(0.,dot(n,normalize(vec3(-.64,.87,.65))));
+ vec3 light=vec3(.088,.12,.17)+vec3(.93,.97,1.)*key+vec3(.11,.24,.47)*max(0.,n.x)+vec3(.19,.085,.05)*max(0.,-n.y);
+ // One diffuse bounce from the lit floor beneath the sphere.
+ for(int i=0;i<6;i++){
+  float theta=float(i)*1.047198;
+  vec3 floorPoint=vec3(cos(theta)*1.35,-1.32,sin(theta)*1.35);
+  vec3 incoming=floorPoint-n;
+  float r2=dot(incoming,incoming);
+  light+=vec3(.13,.108,.09)*max(dot(n,incoming),0.)*max(-incoming.y,0.)/((r2+.32)*(r2+.32));
+ }
+ eye*=light*(.38+.62*n.z);
+ vec3 nn=normalize(n+axis*.16*(1.-smoothstep(.73,1.14,d)));
+ vec3 refl=reflect(vec3(0,0,-1),nn);
+ vec2 h=abs(refl.xy-vec2(-.31,.39));
+ float shine=(1.-smoothstep(.0,.035,max(h.x-.16,h.y-.062)))*smoothstep(.1,.5,refl.z);
+ shine+=.75*exp(-length(refl.xy-vec2(.47,.27))*47.)*step(0.,refl.z);
+ eye+=vec3(.8,.92,1.)*(shine+pow(1.-n.z,3.)*.55+.12*exp(-abs(refl.y-.5)*7.))*(1.-fly);
+ float hole=smoothstep(pupil-.055,pupil+.03,d);
+ sky=mix(sky,eye,(1.-smoothstep(.992,1.,r))*mix(1.,hole,smoothstep(.062,.175,p))*(1.-smoothstep(.21,.316,p)));
+ }
+ gl_FragColor=vec4(sky,1.);
+}`}))
+backdrop.frustumCulled=false;backdrop.renderOrder=-20;scene.add(backdrop)
+// The same polar samples trace the iris and stretch into the star tunnel.
+const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1))
+let samples=[]
+for(let i=0;i<2600;i++) samples.push(rand(),rand(),rand(),rand())
+geo.setAttribute('seed',new T.InstancedBufferAttribute(new Float32Array(samples),4));geo.instanceCount=2600
+const stars=new T.Mesh(geo,new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`
+uniform vec2 size;uniform float p,t;attribute vec4 seed;varying vec2 v;varying vec4 hue;
+void main(){
+ float f=smoothstep(.109,.27,p),speed=smoothstep(.17,.365,p);
+ float z=fract(seed.y-speed*(p-.22)*4.1);
+ float angle=seed.x*6.28318+f*(p*1.7+seed.y*.22);
+ vec2 dir=vec2(cos(angle),sin(angle));
+ float fly=smoothstep(.018,.315,p);
+ float iris=(.325+fly*fly*2.55)*.573*(.38+.6*seed.z);
+ float r=mix(iris,(.015+.19*seed.z)/(z+.024),f);
+ float tail=mix(.009+.038*seed.w,min(.52*r,(.01+speed*.52)*r*r),f);
+ v=position.xy*2.;
+ vec2 pos=dir*(r+v.y*tail)+vec2(-dir.y,dir.x)*v.x*(.0013+.002*r)*(.45+seed.w);
+ gl_Position=vec4(2.*pos*min(size.x,size.y)/size,.999,1.);
+ hue=vec4(mix(vec3(.19,.6,1.),vec3(.98,.99,1.),seed.w*seed.w),smoothstep(.068,.159,p)*(1.-smoothstep(.36,.534,p))*(.26+.74*seed.z)*(1.-smoothstep(.75,1.,z)));
+}`,fragmentShader:`varying vec2 v;varying vec4 hue;void main(){gl_FragColor=vec4(hue.rgb,hue.a*(1.-abs(v.x))*(1.-abs(v.y)));}`}))
+stars.frustumCulled=false;scene.add(stars)
+const basic=color=>new T.MeshBasicMaterial({color,fog:false}),mesh=(g,m,parent=scene)=>{let o=new T.Mesh(g,m);parent.add(o);return o}
+const portal=new T.Group();scene.add(portal)
+for(let i=0;i<4;i++){
+ let o=mesh(new T.TorusGeometry(4+i*.21,i===0?.121:.032,8,168),basic([0xffffff,0x74cdff,0x2d6fff,0x7acbff][i]),portal)
+ o.position.z=-i*.31
+}
+const city=new T.Group();scene.add(city)
+const cube=new T.BoxGeometry(),dummy=new T.Object3D(),blocks=[]
+function block(x,y,z,w,h,d,c){blocks.push([x,y,z,w,h,d,c])}
+block(0,-2.1,-74,11,.2,180,0x242937)
+for(let side of [-1,1]){
+ for(let i=0;i<51;i++){
+ let z=-i*3,h=3+rand()**3*22,x=side*(8+rand()*3)
+ block(x,h/2-2,z,4,h,2.9,0x161b2c)
+ block(x-side*2,h/2-2,z, .06,h,.09,0x506a90)
+ for(let j=0;j<h-.5;j+=.61)for(let k=-1;k<=1;k++)if(rand()<.54)block(x-side*2.01,j-1.45,z+k*.78,.035,.18,.53,rand()<.09?0xff7946:0x7bafd9)
+ if(i%3===0){block(side*4.8,.17,z,.078,4.3,.078,0x454f66);block(side*4.23,2.32,z,1.25,.064,.15,0xe5faff)}
+ block(side*1.6,-1.984,z,.069,.02,1.63,0xcacfd6)
+ }
+ block(side*4.85,-1.71,-74,.36,.62,180,0x25283d)
+ block(side*4.65,-1.43,-74,.035,.065,180,0xff4829)
+ block(side*4.19,-1.98,-74,.085,.02,180,0xcbeeff)
+}
+const structures=new T.InstancedMesh(cube,new T.MeshBasicMaterial(),blocks.length)
+blocks.forEach(([x,y,z,w,h,d,c],i)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.updateMatrix();structures.setMatrixAt(i,dummy.matrix);structures.setColorAt(i,new T.Color(c))})
+city.add(structures)
+const stamp=new Image();stamp.src='data:image/svg+xml,'+encodeURIComponent(document.querySelector('#enter svg').outerHTML.replace('<svg ','<svg width="128" height="128" '))
+await stamp.decode();
+function panel(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
+function pixels(ctx){let map=new T.CanvasTexture(ctx.canvas);map.magFilter=map.minFilter=T.NearestFilter;map.generateMipmaps=false;return map}
+const face=panel(128,128);face.fillStyle='#cfedff';face.fillRect(0,0,128,128);face.drawImage(stamp,30,30,68,68);face.strokeStyle='#15212d';face.lineWidth=7;face.strokeRect(5,5,118,118)
+const crates=[],skin=new T.MeshStandardMaterial({map:pixels(face),roughness:.41,metalness:.28})
+city.add(new T.HemisphereLight(0xb4e3ff,0xff5433,1.65))
+let lamp=new T.DirectionalLight(0xffffff,2);lamp.position.set(-2,5,3);city.add(lamp)
+for(let i=0;i<13;i++){let o=mesh(cube,skin,city);o.position.set([-2.6,.64,2.33,-.87][i%4],0,-10-i*7.6);o.scale.setScalar(.52+rand()*.45);crates.push(o)}
+// Carved pixel stone, paired iron doors and torches.
+const gate=new T.Group();city.add(gate);gate.position.z=-126
+function sprite(ctx,w,h,x,y,z){
+ let plane=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:pixels(ctx),fog:false,transparent:true,alphaTest:.3}),gate)
+ plane.position.set(x,y,z);return plane
+}
+const exitLight=mesh(new T.PlaneGeometry(12,10),basic(0xffffff),gate)
+exitLight.position.set(0,3,-.08)
+const leaves=[],fires=[]
+for(let side of [-1,1]){
+ let c=panel(96,160)
+ function rect(x,y,w,h,k){c.fillStyle='rgb('+[k,k,k]+')';c.fillRect(x,y,w,h)}
+ for(let j=0;j<160;j+=7)for(let i=-8;i<96;i+=16){
+ let x=i+(j%2)*8,l=48+rand()*46;rect(x,j,15,6,l);rect(x,j,15,1,l+17);rect(x,j,1,6,l+8)}
+ for(let x of [0,13,78,91]){rect(x,0,5,160,17);rect(x,0,1,160,107);rect(x+1,0,2,160,85)}
+ for(let y of [9,34,119,144]){rect(0,y,96,7,21);rect(0,y,96,1,110);for(let x=4;x<96;x+=10)rect(x,y+2,2,2,102)}
+ c.drawImage(stamp,side<0?64:-32,47,64,64)
+ leaves.push(sprite(c,6,10,side*3,3,0))
+ c=panel(30,182)
+ for(let i=0;i<182;i+=9){rect(2,i,26,8,64);rect(3,i,22,1,180);rect(5,i+1,4,7,106);rect(21,i+1,5,7,29)}
+ rect(0,0,30,13,103);rect(0,0,30,2,206);rect(11,92,8,26,13);rect(6,88,18,6,180)
+ sprite(c,1.875,11.375,side*6.82,3.68,.05)
+ let fire=panel(24,42);fires.push([fire,sprite(fire,1.5,2.625,side*6.82,4.78,.1)])
+}
+let last=-1
+function flame(frame){
+ if(frame===last)return;last=frame
+ fires.forEach(([c,o],i)=>{c.clearRect(0,0,24,42)
+ for(let y=0;y<42;y++)for(let x=0;x<24;x++){
+ let f=frame+i*15,h=(42-y)/42,w=Math.abs(x-12-4*h*Math.sin(f*.6+y*.28)-1.4*Math.sin(y*.82+f))
+ let a=8*(1-h)-w+1.65*Math.sin(f+x*3.4+y*.4)
+ if(a>0){c.fillStyle=a>4?'white':a>2?'#bbb':'#666';c.fillRect(x,y,1,1)}
+ }o.material.map.needsUpdate=true})
+}
+const target=new T.WebGLRenderTarget(1,1),post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1)
+mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{...u,image:{value:target.texture}},vertexShader:vert,fragmentShader:glsl+`
+uniform sampler2D image;
+void main(){
+ vec2 d=st-.5;
+ vec2 split=d*(.006+.017*sin(3.14159*smoothstep(.13,.53,p)))*length(d);
+ vec3 col=vec3(texture2D(image,st+split).r,texture2D(image,st).g,texture2D(image,st-split).b);
+ vec3 glow=vec3(0.);
+ for(int i=0;i<20;i++){
+ float a=float(i)*2.4;
+ vec2 off=vec2(cos(a),sin(a))*(1.+float(i*i)*.079)/size;
+ vec3 v=texture2D(image,st+off).rgb;
+ glow+=max(vec3(0.),v-.48);
+ }
+ col+=glow*.12;
+ col=mix(col,vec3(dot(col,vec3(.299,.587,.114))),smoothstep(.67,.817,p));
+ col*=1.-.48*dot(d,d);
+ col+=.021*(hash(gl_FragCoord.xy)-.5);
+ gl_FragColor=vec4(mix(col,vec3(1.),smoothstep(.87,.95,p)),1.);
+}`}),post)
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+let ja=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('ja'),pos=0,aim=new T.Vector2(),prev=0,raf=0
+function labels(){
+ document.documentElement.lang=ja?'ja':'en'
+ $('lang').textContent=ja?'EN':'日本語';$('reel').textContent=ja?'リール ↗':'Reel ↗'
+ $('enter').querySelector('span').textContent=ja?'入る':'Enter'
+ for(let id of ['enter','reel'])$(id).href='./?lang='+(ja?'ja':'en')+(id==='enter'?'#menu':'#reel')
+ request()
+}
+$('lang').onclick=()=>{ja=!ja;labels()}
+$('cue').onclick=()=>scrollTo({top:(pos>.94?0:Math.min(1,pos+.19))*(document.documentElement.scrollHeight-innerHeight),behavior:reduce?'instant':'smooth'})
+function point(e){aim.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);request()}
+onpointerdown=onpointermove=point
+function resize(){
+ let k=Math.min(devicePixelRatio,1.65,1740/Math.max(innerWidth,innerHeight))
+ let w=Math.round(k*innerWidth),h=Math.round(k*innerHeight)
+ R.setSize(w,h,false);target.setSize(w,h);u.size.value.set(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();request()
+}
+function request(){if(!raf)raf=requestAnimationFrame(draw)}
+function draw(ms){
+ raf=0;let dt=Math.min(100,ms-prev);prev=ms
+ let goal=T.MathUtils.clamp(scrollY/(document.documentElement.scrollHeight-innerHeight),0,1)
+ pos+=(goal-pos)*(reduce?1:1-Math.exp(-dt*.013));if(Math.abs(pos-goal)<.0002)pos=goal
+ let p=u.p.value=pos,t=u.t.value=reduce?0:ms*.001
+ u.look.value.lerp(aim,reduce?1:1-Math.exp(-dt*.009))
+ let road=S(.416,.555,p),open=S(.837,.923,p),aspect=Math.min(1,cam.aspect)
+ cam.position.set(u.look.value.x*.28*road,u.look.value.y*.12*road,34-34*S(.37,.515,p)-(126-15/aspect)*S(.511,.85,p)-22/aspect*S(.86,.96,p))
+ cam.rotation.x=.086*aspect*S(.69,.84,p)
+ stars.visible=p>.06&&p<.596
+ portal.visible=p>.315&&p<.52
+ portal.position.z=1-95*(1-S(.315,.445,p))
+ portal.scale.setScalar(aspect*S(.315,.402,p))
+ city.visible=p>.423&&p<.95
+ scene.fog=new T.FogExp2(new T.Color().setRGB(.165,.25,.38).lerp(new T.Color(1,1,1),S(.77,.88,p)),.022+.29*(1-road))
+ city.position.y=-46*(1-road)
+ crates.forEach((o,i)=>{o.rotation.set(.25*Math.sin(t+i),p*19+i,.24*Math.cos(i+t));o.position.y=-.35+.37*Math.sin(t*1.6+i*4+p*20)})
+ gate.position.y=-.98;gate.visible=p>.62
+ if(gate.visible){
+ flame(Math.floor(t*12+p*100))
+ leaves.forEach((o,i)=>o.position.x=(i?1:-1)*(3+open*6.25))
+ }
+
+ R.setRenderTarget(target);R.render(scene,cam);R.setRenderTarget(null);R.render(post,ortho)
+ $('meter').textContent=String(Math.round(p*100)).padStart(3,'0')
+ $('cue').textContent=p>.94?(ja?'もう一度 ↑':'Replay ↑'):(ja?'スクロール ↓':'Scroll ↓')
+ $('enter').hidden=p<.95;$('enter').style.opacity=S(.95,.992,p)
+ if(!reduce&&p<1)request()
+}
+onscroll=request;onresize=resize;resize();labels()
+</script></body></html>
