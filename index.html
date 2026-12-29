@@ -3,7 +3,7 @@
 function openIntro(){
  if(['#menu','#about','#reel','#projects','#contact','#work','#mail'].includes(location.hash))return false
  document.documentElement.style.display='none'
- const query=new URLSearchParams(location.search);query.set('v','bd9e9a3f');location.replace('Burger-Square-v01.html?'+query)
+ const query=new URLSearchParams(location.search);query.set('v','a4deb3d7');location.replace('Burger-Square-v01.html?'+query)
  return true
 }
 openIntro()
@@ -99,7 +99,7 @@ el.onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&((e.deltaY<0&&el.scroll
 const dict={"Scroll to explore":"スクロールして進む","Enter":"入る","← Menu":"← メニュー","Mail":"メール","Projects":"プロジェクト","Reel":"リール","Work":"作品","About":"スタジオ","Contact":"お問い合わせ","Direction · CGI · Animation":"映像演出・CG・アニメーション","Enter studio":"スタジオへ","Independent animation studio":"独立系アニメーションスタジオ","Films, characters":"映像とキャラクター、","and":"そして","other worlds.":"異世界。","Selected work":"主な作品","Music / Artist collaboration":"音楽・アートワーク","Music / Visual world":"音楽・ビジュアル","Interactive / Worldbuilding":"ゲーム・世界観設計","Live performance / Direction":"ライブ映像・演出","Independent / Original series":"自主制作・シリーズ","Film / Brand storytelling":"ブランド映像","Studio":"スタジオ紹介","Lumacrom is the independent studio of director and CGI filmmaker Octavio Nessi. We make animated films, music visuals and interactive worlds, from pixel art to cinematic 3D.":"Lumacromは、映像監督・CGクリエイターのオクタビオ・ネッシが主宰する独立系スタジオです。ドット絵から3DCGまで、アニメーションや音楽映像、ゲームの世界を手がけています。","Selected credits across studio work and productions with partners.":"スタジオの制作実績およびパートナーとの共同制作・参加作品。","Brands & entertainment":"ブランド・エンタメ","Music & artists":"音楽・アーティスト","Originals":"オリジナル作品","in development":"企画・制作中","John Steel becomes Coldtron in a pulp science fiction adventure. View project":"ジョン・スティールがコールドトロンへと変貌するSF冒険活劇。作品を見る","Detective Kane tracks a necromancer through the rain in Tokyo. Animated short.":"雨の東京で、探偵ケインが死霊術師を追う。短編アニメーション。","Original series · Episode one in previsualization":"オリジナルシリーズ・第1話プレビズ制作中","Collaborations & commissions":"制作のご依頼・ご相談","Replay intro":"イントロに戻る","Full archive":"全作品","Watch on Lumacrom":"Lumacromで視聴"}
 let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),pairs=[]
 while(walker.nextNode()){let n=walker.currentNode,k=n.data.trim();if(Object.hasOwn(dict,k))pairs.push([n,n.data,n.data.replace(k,dict[k])])}
-function language(){for(const link of document.querySelectorAll('[data-replay]'))link.href='Burger-Square-v01.html?v=bd9e9a3f&lang='+(ja?'ja':'en');document.documentElement.lang=ja?'ja':'en';$('#lang').textContent=ja?'EN':'日本語';for(let [n,en,jp] of pairs)n.data=ja?jp:en}
+function language(){for(const link of document.querySelectorAll('[data-replay]'))link.href='Burger-Square-v01.html?v=a4deb3d7&lang='+(ja?'ja':'en');document.documentElement.lang=ja?'ja':'en';$('#lang').textContent=ja?'EN':'日本語';for(let [n,en,jp] of pairs)n.data=ja?jp:en}
 $('#lang').onclick=()=>{ja=!ja;params.set('lang',ja?'ja':'en');history.replaceState(null,'','?'+params+location.hash);language()};language()
 video.onerror=()=>{$('#fallback').hidden=false;video.style.display='none'};if(video.error)video.onerror()
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
