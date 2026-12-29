@@ -137,6 +137,7 @@ const leaves=[],fires=[]
 for(let side of [-1,1]){
  let c=panel(96,160)
  function rect(x,y,w,h,k){c.fillStyle='rgb('+[k,k,k]+')';c.fillRect(x,y,w,h)}
+ rect(0,0,96,160,12)
  for(let j=0;j<160;j+=7)for(let i=-8;i<96;i+=16){
  let x=i+(j%2)*8,l=48+rand()*46;rect(x,j,15,6,l);rect(x,j,15,1,l+17);rect(x,j,1,6,l+8)}
  for(let x of [0,13,78,91]){rect(x,0,5,160,17);rect(x,0,1,160,107);rect(x+1,0,2,160,85)}
